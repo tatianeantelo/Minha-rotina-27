@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Minha Rotina Diária</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --green: #10b981;
+      --green-soft: #ecfdf5;
+      --orange: #f59e0b;
+      --orange-soft: #fffbeb;
+      --purple: #8b5cf6;
+      --purple-soft: #f5f3ff;
+      --rose: #f43f5e;
+      --rose-soft: #fff1f2;
+      --cyan: #06b6d4;
+      --cyan-soft: #ecfeff;
+      --border: #e2e8f0;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 88px; }
+
+    header {
+      background: var(--card);
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    header h1 { font-size: 1.12rem; font-weight: 700; }
+    header span { font-size: 0.78rem; color: var(--muted); }
+
+    .container { max-width: 560px; margin: 0 auto; padding: 16px; }
+    .tab-content { display: none; animation: fadeIn 0.2s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .water-bar-bg { width: 100%; height: 14px; background: #e0f2fe; border-radius: 99px; overflow: hidden; margin: 10px 0; }
+    .water-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #0284c7); transition: width 0.3s ease; border-radius: 99px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.75; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-cyan { background: var(--cyan-soft); color: #0e7490; }
+    .btn-green { background: var(--green-soft); color: #047857; }
+    .btn-purple { background: var(--purple-soft); color: #6d28d9; }
+    .btn-ghost { background: #f1f5f9; color: var(--text); }
+    .btn-danger { background: var(--rose-soft); color: #be123c; }
+
+    .day-selector { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .day-btn {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .day-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .timeline-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      border-left: 4px solid var(--primary);
+      background: #f8fafc;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .timeline-item.done { opacity: 0.55; text-decoration: line-through; }
+    .tl-time { font-size: 0.8rem; font-weight: 700; min-width: 48px; color: var(--muted); padding-top: 2px; }
+    .tl-body { flex: 1; }
+    .tl-title { font-size: 0.9rem; font-weight: 600; }
+    .tl-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .tl-check {
+      width: 22px; height: 22px; border-radius: 6px; border: 2px solid #cbd5e1;
+      display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: #fff;
+    }
+    .timeline-item.done .tl-check { background: var(--green); border-color: var(--green); }
+
+    .cat-ritual { border-left-color: var(--orange); background: var(--orange-soft); }
+    .cat-treino { border-left-color: var(--green); background: var(--green-soft); }
+    .cat-saude { border-left-color: var(--rose); background: var(--rose-soft); }
+    .cat-carreira { border-left-color: var(--purple); background: var(--purple-soft); }
+    .cat-casa { border-left-color: var(--cyan); background: var(--cyan-soft); }
+
+    .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input[type="text"], input[type="date"], textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 76px; resize: vertical; line-height: 1.45; }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+
+    .field-label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin: 10px 0 5px; }
+    .ficha-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--purple-soft);
+      color: #6d28d9;
+      margin-bottom: 6px;
+    }
+    .pill-status {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--green-soft);
+      color: #047857;
+    }
+    .pill-status.extra { background: var(--orange-soft); color: #b45309; }
+
+    .check-item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 4px;
+      border-bottom: 1px solid #f1f5f9; font-size: 0.88rem;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
+    .del-btn { margin-left: auto; background: none; border: none; color: #94a3b8; font-size: 1rem; cursor: pointer; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box { padding: 12px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border); }
+    .stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 1.05rem; font-weight: 700; margin-top: 4px; }
+
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 12px;
+      z-index: 30;
+    }
+    nav button {
+      background: none; border: none; display: flex; flex-direction: column; align-items: center;
+      gap: 3px; font-size: 0.68rem; font-weight: 600; color: var(--muted); cursor: pointer; width: 16.6%;
+    }
+    nav button .icon { font-size: 1.2rem; }
+    nav button.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Minha Rotina</h1>
+    <span id="headerDate"></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <button class="btn btn-purple" style="padding:5px 9px;font-size:0.74rem;" onclick="openExtraFichinha()">+ Fichinha avulsa</button>
+    <span style="background:#eff6ff;color:#1d4ed8;padding:4px 9px;border-radius:99px;font-weight:700;font-size:0.72rem;">-3 kg</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ABA 1: TIMELINE -->
+  <div id="tab-hoje" class="tab-content active">
+    <div class="card">
+      <div class="card-title">
+        <span>💧 Água do Dia (Meta: 3L)</span>
+        <span id="waterText" style="color:#0284c7;">0 / 3000 ml</span>
+      </div>
+      <div class="water-bar-bg">
+        <div id="waterFill" class="water-bar-fill" style="width: 0%"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-cyan" onclick="addWater(250)">+ 250 ml</button>
+        <button class="btn btn-cyan" onclick="addWater(500)">+ 500 ml</button>
+        <button class="btn btn-ghost" onclick="resetWater()">Zerar</button>
+      </div>
+    </div>
+
+    <div class="day-selector" id="daySelector"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>⏱️ Timeline do Dia</span>
+        <span id="dayLabel" style="font-size:0.78rem;color:var(--muted);"></span>
+      </div>
+      <div id="timelineList"></div>
+    </div>
+  </div>
+
+  <!-- ABA 2: FICHINHAS DE ATITUDE (ACTUS) -->
+  <div id="tab-fichinhas" class="tab-content">
+    <div class="card" style="background:linear-gradient(135deg,#1e1b4b,#312e81);color:#fff;border:none;">
+      <div class="card-title" style="color:#fff;margin-bottom:4px;">
+        <span>✨ Fichinhas de Atitude — ACTUS</span>
+        <span id="fichinhaModeBadge" class="pill-status">Seg & Sex</span>
+      </div>
+      <p style="font-size:0.82rem;opacity:0.9;line-height:1.45;">
+        Clareza, direção e movimento no início e no fim do dia — regular às segundas e sextas, ou avulso quando você precisar.
+      </p>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn btn-ghost" style="font-size:0.78rem;" onclick="setFichinhaPeriod('manha')">☀️ Início do dia (01–03)</button>
+        <button class="btn btn-ghost" style="font-size:0.78rem;" onclick="setFichinhaPeriod('noite')">🌙 Final do dia (04–06)</button>
+        <button class="btn btn-cyan" style="font-size:0.78rem;" onclick="openExtraFichinha()">⚡ Momento extra</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <label class="field-label" style="margin-top:0;">Data do registro</label>
+          <input type="date" id="fichinhaDate" onchange="loadFichinhaForDate()" />
+        </div>
+        <div>
+          <label class="field-label" style="margin-top:0;">Tipo de sessão</label>
+          <select id="fichinhaKind" onchange="saveFichinhaMeta()">
+            <option value="regular">Regular (Seg/Sex)</option>
+            <option value="extra">Avulsa (quando precisei)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANHÃ (01, 02, 03) -->
+    <div id="fichinha-manha">
+      <div class="card">
+        <span class="ficha-badge">01 • COMO EU COMEÇO</span>
+        <div class="card-title">5 minutos para não perder de vista o que importa</div>
+        <label class="field-label">O que um novo dia representa para você? (E o que significa ter mais um dia inteiro pela frente?)</label>
+        <textarea id="f01_representa" placeholder="Ex: Clareza, calma e constância na transição..."></textarea>
+      </div>
+
+      <div class="card">
+        <span class="ficha-badge">02 • ONDE ESTÁ MEU FOCO</span>
+        <div class="card-title">Hoje, vou ter foco no que realmente importa:</div>
+        <input type="text" id="f02_1" placeholder="01. Prioridade principal" style="margin-bottom:7px;" />
+        <input type="text" id="f02_2" placeholder="02. Foco" style="margin-bottom:7px;" />
+        <input type="text" id="f02_3" placeholder="03. Foco" style="margin-bottom:7px;" />
+        <input type="text" id="f02_4" placeholder="04. Foco (opcional)" style="margin-bottom:7px;" />
+        <input type="text" id="f02_5" placeholder="05. Foco (opcional)" />
+      </div>
+
+      <div class="card">
+        <span class="ficha-badge">03 • POR QUE ISSO IMPORTA</span>
+        <div class="card-title">Isso vai me proporcionar...</div>
+        <textarea id="f03_motivo" placeholder="Conecte suas ações de hoje ao que realmente importa para você..."></textarea>
+      </div>
+    </div>
+
+    <!-- NOITE (04, 05, 06) -->
+    <div id="fichinha-noite" style="display:none;">
+      <div class="card">
+        <span class="ficha-badge">04 • CONSCIÊNCIA</span>
+        <div class="card-title">Fiz tudo que era importante no meu dia?</div>
+        <textarea id="f04_consciencia" placeholder="Olhe para o seu dia de forma honesta e consciente..."></textarea>
+      </div>
+
+      <div class="card">
+        <span class="ficha-badge">05 • APRENDIZADO</span>
+        <div class="card-title">Se eu vivesse este dia novamente, o que faria diferente?</div>
+        <textarea id="f05_aprendizado" placeholder="Não para se julgar. Para aprender e ajustar para amanhã..."></textarea>
+      </div>
+
+      <div class="card">
+        <span class="ficha-badge">06 • GRATIDÃO</span>
+        <div class="card-title">Hoje, sou grato(a) por:</div>
+        <input type="text" id="f06_1" placeholder="01. Reconheça o que fez o dia ser especial" style="margin-bottom:7px;" />
+        <input type="text" id="f06_2" placeholder="02. Gratidão" style="margin-bottom:7px;" />
+        <input type="text" id="f06_3" placeholder="03. Gratidão" />
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:14px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveFichinha()">Salvar Fichinha</button>
+      <button class="btn btn-ghost" onclick="clearFichinhaForm()">Limpar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📚 Últimas Fichinhas Salvas</div>
+      <div id="fichinhaHistory"></div>
+    </div>
+  </div>
+
+  <!-- ABA 3: PLANEJAMENTO NOTURNO -->
+  <div id="tab-noite" class="tab-content">
+    <div class="card" style="background:linear-gradient(135deg,#1e293b,#334155);color:#fff;border:none;">
+      <div class="card-title" style="color:#fff;">🌙 Ritual da Noite Anterior</div>
+      <p style="font-size:0.83rem;opacity:0.9;line-height:1.4;">
+        Reserve 5 minutos antes de ler e dormir para fechar o dia de hoje e definir as 3 prioridades de amanhã. Acorde às 06:30 com clareza total.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✅ Fechamento de Hoje</div>
+      <div id="nightChecklist"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 3 Prioridades de Amanhã</div>
+      <div class="input-row">
+        <input type="text" id="priorityInput" placeholder="Ex: 5 candidaturas no LinkedIn" />
+        <button class="btn btn-primary" onclick="addTask('priorities', 'priorityInput')">Add</button>
+      </div>
+      <div id="prioritiesList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📝 Tarefas Extras de Amanhã</div>
+      <div class="input-row">
+        <input type="text" id="extraTaskInput" placeholder="Recado, compra ou tarefa rápida..." />
+        <button class="btn btn-primary" onclick="addTask('extras', 'extraTaskInput')">Add</button>
+      </div>
+      <div id="extrasList"></div>
+    </div>
+  </div>
+
+  <!-- ABA 4: SAÚDE & SEMAGLUTIDA -->
+  <div id="tab-saude" class="tab-content">
+    <div class="card" style="border-left:4px solid var(--rose);">
+      <div class="card-title">
+        <span>💉 Semaglutida 0,5 mg</span>
+        <span style="font-size:0.75rem;color:var(--rose);font-weight:700;">Todo domingo à tarde</span>
+      </div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
+        Alterne o local de aplicação a cada semana para evitar irritação.
+      </p>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="stat-box">
+          <div class="stat-label">Último local</div>
+          <select id="semaSite" onchange="saveSema()" style="margin-top:4px;padding:6px;">
+            <option value="Abdômen (Dir.)">Abdômen (Dir.)</option>
+            <option value="Abdômen (Esq.)">Abdômen (Esq.)</option>
+            <option value="Coxa (Dir.)">Coxa (Dir.)</option>
+            <option value="Coxa (Esq.)">Coxa (Esq.)</option>
+            <option value="Braço (Dir.)">Braço (Dir.)</option>
+            <option value="Braço (Esq.)">Braço (Esq.)</option>
+          </select>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Doses no mês (0,5mg)</div>
+          <div class="stat-val" id="semaCount">0 / 4</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-danger" onclick="registerDose()">Marcar dose de domingo</button>
+        <button class="btn btn-ghost" onclick="resetDose()">Resetar ciclo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🩺 Consultas & Exames (Você e Gabi)</div>
+      <div id="healthChecklist"></div>
+    </div>
+  </div>
+
+  <!-- ABA 5: CASA & MERCADO -->
+  <div id="tab-casa" class="tab-content">
+    <div class="card">
+      <div class="card-title">🏠 Rotina da Casa</div>
+      <div id="houseChecklist"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🛒 Lista do Mercado</span>
+        <button class="btn btn-ghost" style="padding:4px 8px;font-size:0.75rem;" onclick="clearCheckedMarket()">Limpar feitos</button>
+      </div>
+      <div class="input-row">
+        <input type="text" id="marketInput" placeholder="Adicionar item (ex: Frango, Banana...)" />
+        <button class="btn btn-primary" onclick="addMarketItem()">+</button>
+      </div>
+      <div id="marketList"></div>
+    </div>
+  </div>
+
+  <!-- ABA 6: CARREIRA & HÁBITOS -->
+  <div id="tab-carreira" class="tab-content">
+    <div class="card">
+      <div class="card-title">💼 Carreira (CLT → Freela / Eventos) & Financeiro</div>
+      <div id="careerChecklist"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🥗 Guia Rápido Alimentação (Semaglutida)</div>
+      <ul style="padding-left:18px;font-size:0.84rem;color:var(--muted);line-height:1.6;">
+        <li><strong>Prioridade:</strong> Proteína primeiro em toda refeição (preservar músculo).</li>
+        <li><strong>Cozinha:</strong> Marmitas sempre <strong>Domingo, Quarta e Sexta</strong>.</li>
+        <li><strong>Porções:</strong> Comer devagar e parar na saciedade leve.</li>
+        <li><strong>Restrições:</strong> Evitar álcool em excesso, frituras e doces pesados.</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<nav>
+  <button id="nav-hoje" class="active" onclick="switchTab('hoje', this)"><span class="icon">⏱️</span><span>Hoje</span></button>
+  <button id="nav-fichinhas" onclick="switchTab('fichinhas', this)"><span class="icon">✨</span><span>Fichinhas</span></button>
+  <button id="nav-noite" onclick="switchTab('noite', this)"><span class="icon">🌙</span><span>Amanhã</span></button>
+  <button id="nav-saude" onclick="switchTab('saude', this)"><span class="icon">💉</span><span>Saúde</span></button>
+  <button id="nav-casa" onclick="switchTab('casa', this)"><span class="icon">🏠</span><span>Casa</span></button>
+  <button id="nav-carreira" onclick="switchTab('carreira', this)"><span class="icon">💼</span><span>Carreira</span></button>
+</nav>
+
+<script>
+  const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  const fullDays = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+  const todayIdx = new Date().getDay();
+  let selectedDay = todayIdx;
+  let currentFichinhaPeriod = new Date().getHours() >= 18 ? "noite" : "manha";
+
+  function buildTimelines() {
+    return {
+      0: [
+        { time: "07:30", title: "Acordar + Água + Café", sub: "Manhã tranquila", cat: "ritual" },
+        { time: "10:00", title: "Preparar comida da semana", sub: "Foco em proteínas e porções menores", cat: "casa" },
+        { time: "15:00", title: "💉 Semaglutida 0,5 mg", sub: "Aplicar e registrar rodízio na aba Saúde", cat: "saude" },
+        { time: "21:00", title: "Planejar segunda-feira", sub: "Definir 3 prioridades na aba Amanhã", cat: "ritual" },
+        { time: "21:30", title: "Leitura antes de dormir", sub: "Meta: 7h+ de sono", cat: "ritual" }
+      ],
+      1: [
+        { time: "06:30", title: "Ritual Matinal", sub: "Arrumar cama, fruta, café e leitura leve", cat: "ritual" },
+        { time: "06:50", title: "✨ Fichinhas de Atitude (Manhã)", sub: "Regular de segunda (01–03)", cat: "carreira", action: () => jumpToFichinha("manha", "regular") },
+        { time: "08:40", title: "Terapia", sub: "Horário fixo semanal", cat: "saude" },
+        { time: "09:45", title: "Musculação (pós-terapia)", sub: "Proteger massa magra", cat: "treino" },
+        { time: "12:00", title: "Trocar roupa de cama e toalhas", sub: "Lixo se for dia", cat: "casa" },
+        { time: "17:30", title: "LinkedIn & Vagas (Eventos)", sub: "Transição CLT → Freela/Eventos", cat: "carreira" },
+        { time: "21:00", title: "✨ Fichinhas da Noite + Planejar", sub: "Consciência, aprendizado e gratidão (04–06)", cat: "carreira", action: () => jumpToFichinha("noite", "regular") }
+      ],
+      2: [
+        { time: "06:30", title: "Ritual Matinal", sub: "Arrumar cama, fruta, café e sair com calma", cat: "ritual" },
+        { time: "08:00", title: "Cross", sub: "Garantir pré-treino leve", cat: "treino" },
+        { time: "18:00", title: "Estudos (1/2) + LinkedIn", sub: "Foco em eventos/carreira", cat: "carreira" },
+        { time: "20:00", title: "Descanso / Seriado", sub: "Noite 1/3", cat: "ritual" },
+        { time: "21:00", title: "Planejar quarta + Leitura", sub: "Check-in noturno", cat: "ritual" }
+      ],
+      3: [
+        { time: "06:30", title: "Ritual Matinal", sub: "Arrumar cama, fruta e café", cat: "ritual" },
+        { time: "08:00", title: "Cross", sub: "Hidratação reforçada", cat: "treino" },
+        { time: "17:30", title: "LinkedIn & Vagas", sub: "Acompanhamento diário", cat: "carreira" },
+        { time: "19:00", title: "Cozinhar (Marmitas)", sub: "Reposição de quarta-feira", cat: "casa" },
+        { time: "21:00", title: "Planejar quinta + Leitura", sub: "Check-in noturno", cat: "ritual" }
+      ],
+      4: [
+        { time: "06:30", title: "Ritual Matinal", sub: "Arrumar cama, fruta e café", cat: "ritual" },
+        { time: "08:00", title: "Musculação", sub: "Treino de força", cat: "treino" },
+        { time: "18:00", title: "Trocar toalhas + Vassoura/pano", sub: "Limpeza 1/2", cat: "casa" },
+        { time: "19:00", title: "Estudos (2/2) + LinkedIn", sub: "Foco em evolução", cat: "carreira" },
+        { time: "21:00", title: "Planejar sexta + Leitura", sub: "Check-in noturno", cat: "ritual" }
+      ],
+      5: [
+        { time: "06:30", title: "Ritual Matinal", sub: "Arrumar cama, fruta e café", cat: "ritual" },
+        { time: "06:50", title: "✨ Fichinhas de Atitude (Manhã)", sub: "Regular de sexta (01–03)", cat: "carreira", action: () => jumpToFichinha("manha", "regular") },
+        { time: "08:00", title: "Cross", sub: "3º Cross da semana", cat: "treino" },
+        { time: "17:30", title: "LinkedIn & Vagas", sub: "Fechamento semanal", cat: "carreira" },
+        { time: "19:00", title: "Cozinhar (Marmitas)", sub: "Preparar fim de semana leve", cat: "casa" },
+        { time: "21:00", title: "✨ Fichinhas da Noite + Descanso", sub: "Fechamento da semana (04–06)", cat: "carreira", action: () => jumpToFichinha("noite", "regular") }
+      ],
+      6: [
+        { time: "07:30", title: "Ritual Matinal leve", sub: "Fruta, café e água", cat: "ritual" },
+        { time: "09:00", title: "🔥 Treino Pesado (Bônus)", sub: "Opcional de sábado", cat: "treino" },
+        { time: "14:00", title: "Vassoura/pano + Lixo", sub: "Limpeza 2/2", cat: "casa" },
+        { time: "20:30", title: "Descanso / Seriado", sub: "Noite 3/3", cat: "ritual" }
+      ]
+    };
+  }
+  const timelines = buildTimelines();
+
+  function loadState() {
+    const raw = localStorage.getItem("rotina_app_v2");
+    if (raw) return JSON.parse(raw);
+    return {
+      water: 0,
+      semaCount: 0,
+      semaSite: "Abdômen (Dir.)",
+      doneTimeline: {},
+      fichinhas: {},
+      nightChecklist: [
+        { text: "Bati a meta de 3L de água hoje?", done: false },
+        { text: "Registrei os gastos no Meu Dinheiro?", done: false },
+        { text: "Defini as 3 prioridades de amanhã?", done: false }
+      ],
+      priorities: [{ text: "Fazer 5 candidaturas / networking no LinkedIn", done: false }],
+      extras: [],
+      healthChecklist: [
+        { text: "Agendar Dermatologista (meu)", done: false },
+        { text: "Agendar Dentista (meu)", done: false },
+        { text: "Agendar Nutricionista (meu)", done: false },
+        { text: "Exames de rotina da Gabi", done: false },
+        { text: "Dentista da Gabi", done: false }
+      ],
+      houseChecklist: [
+        { text: "Arrumar a cama ao acordar", done: false },
+        { text: "Jogar lixo (a cada 2 dias)", done: false },
+        { text: "Passar vassoura e pano (2x/sem)", done: false },
+        { text: "Trocar roupa de cama (Seg)", done: false },
+        { text: "Trocar toalhas (Seg e Qui)", done: false }
+      ],
+      market: [
+        { text: "Peito de frango / Proteínas", done: false },
+        { text: "Ovos", done: false },
+        { text: "Bananas / Frutas para pré-treino", done: false },
+        { text: "Legumes e folhas", done: false }
+      ],
+      careerChecklist: [
+        { text: "LinkedIn & Vagas (todos os dias)", done: false },
+        { text: "Avançar plano de transição CLT → Freela/Eventos", done: false },
+        { text: "Estudar (2x na semana)", done: false },
+        { text: "Revisar gastos no app Meu Dinheiro", done: false }
+      ]
+    };
+  }
+
+  let state = loadState();
+  function saveState() { localStorage.setItem("rotina_app_v2", JSON.stringify(state)); }
+
+  const now = new Date();
+  document.getElementById("headerDate").textContent = now.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
+
+  function todayISO() {
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+  }
+
+  function renderWater() {
+    document.getElementById("waterText").textContent = `${state.water} / 3000 ml`;
+    document.getElementById("waterFill").style.width = Math.min(100, (state.water / 3000) * 100) + "%";
+  }
+  function addWater(ml) { state.water = Math.min(5000, state.water + ml); saveState(); renderWater(); }
+  function resetWater() { state.water = 0; saveState(); renderWater(); }
+
+  function renderDays() {
+    const el = document.getElementById("daySelector");
+    el.innerHTML = "";
+    days.forEach((d, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "day-btn" + (idx === selectedDay ? " active" : "");
+      btn.textContent = d + (idx === todayIdx ? " •" : "");
+      btn.onclick = () => { selectedDay = idx; renderDays(); renderTimeline(); };
+      el.appendChild(btn);
+    });
+    document.getElementById("dayLabel").textContent = fullDays[selectedDay];
+  }
+
+  function renderTimeline() {
+    const list = document.getElementById("timelineList");
+    list.innerHTML = "";
+    (timelines[selectedDay] || []).forEach((item, i) => {
+      const key = `${selectedDay}-${i}`;
+      const isDone = !!state.doneTimeline[key];
+      const div = document.createElement("div");
+      div.className = `timeline-item cat-${item.cat} ${isDone ? "done" : ""}`;
+      div.onclick = () => {
+        state.doneTimeline[key] = !state.doneTimeline[key];
+        saveState();
+        renderTimeline();
+        if (item.action && !isDone) item.action();
+      };
+      div.innerHTML = `
+        <div class="tl-time">${item.time}</div>
+        <div class="tl-body">
+          <div class="tl-title">${item.title}</div>
+          <div class="tl-sub">${item.sub}</div>
+        </div>
+        <div class="tl-check">${isDone ? "✓" : ""}</div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function initFichinhaDate() {
+    const input = document.getElementById("fichinhaDate");
+    if (!input.value) input.value = todayISO();
+    loadFichinhaForDate();
+    setFichinhaPeriod(currentFichinhaPeriod);
+    renderFichinhaHistory();
+  }
+
+  function setFichinhaPeriod(period) {
+    currentFichinhaPeriod = period;
+    document.getElementById("fichinha-manha").style.display = period === "manha" ? "block" : "none";
+    document.getElementById("fichinha-noite").style.display = period === "noite" ? "block" : "none";
+  }
+
+  function openExtraFichinha() {
+    document.getElementById("fichinhaDate").value = todayISO();
+    document.getElementById("fichinhaKind").value = "extra";
+    loadFichinhaForDate();
+    switchTab("fichinhas", document.getElementById("nav-fichinhas"));
+  }
+
+  function jumpToFichinha(period, kind) {
+    document.getElementById("fichinhaDate").value = todayISO();
+    document.getElementById("fichinhaKind").value = kind;
+    setFichinhaPeriod(period);
+    loadFichinhaForDate();
+    switchTab("fichinhas", document.getElementById("nav-fichinhas"));
+  }
+
+  function saveFichinhaMeta() {
+    const date = document.getElementById("fichinhaDate").value || todayISO();
+    const kind = document.getElementById("fichinhaKind").value;
+    const badge = document.getElementById("fichinhaModeBadge");
+    badge.textContent = kind === "extra" ? "Avulsa" : "Seg & Sex";
+    badge.className = "pill-status" + (kind === "extra" ? " extra" : "");
+    if (!state.fichinhas[date]) state.fichinhas[date] = {};
+    state.fichinhas[date].kind = kind;
+    saveState();
+  }
+
+  function loadFichinhaForDate() {
+    const date = document.getElementById("fichinhaDate").value || todayISO();
+    const d = new Date(date + "T12:00:00").getDay();
+    const isRegDay = d === 1 || d === 5;
+    const data = state.fichinhas[date] || {};
+    const kind = data.kind || (isRegDay ? "regular" : "extra");
+    document.getElementById("fichinhaKind").value = kind;
+    const badge = document.getElementById("fichinhaModeBadge");
+    badge.textContent = kind === "extra" ? "Avulsa" : "Seg & Sex";
+    badge.className = "pill-status" + (kind === "extra" ? " extra" : "");
+
+    const fields = ["f01_representa","f02_1","f02_2","f02_3","f02_4","f02_5","f03_motivo","f04_consciencia","f05_aprendizado","f06_1","f06_2","f06_3"];
+    fields.forEach(id => { document.getElementById(id).value = data[id] || ""; });
+  }
+
+  function saveFichinha() {
+    const date = document.getElementById("fichinhaDate").value || todayISO();
+    const kind = document.getElementById("fichinhaKind").value;
+    const fields = ["f01_representa","f02_1","f02_2","f02_3","f02_4","f02_5","f03_motivo","f04_consciencia","f05_aprendizado","f06_1","f06_2","f06_3"];
+    const entry = { kind, updatedAt: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) };
+    fields.forEach(id => { entry[id] = document.getElementById(id).value.trim(); });
+    state.fichinhas[date] = entry;
+    saveState();
+    renderFichinhaHistory();
+    alert("Fichinha salva com sucesso!");
+  }
+
+  function clearFichinhaForm() {
+    const fields = ["f01_representa","f02_1","f02_2","f02_3","f02_4","f02_5","f03_motivo","f04_consciencia","f05_aprendizado","f06_1","f06_2","f06_3"];
+    fields.forEach(id => { document.getElementById(id).value = ""; });
+  }
+
+  function renderFichinhaHistory() {
+    const el = document.getElementById("fichinhaHistory");
+    const keys = Object.keys(state.fichinhas).sort().reverse().slice(0, 6);
+    if (!keys.length) {
+      el.innerHTML = `<p style="font-size:0.82rem;color:var(--muted);">Nenhuma fichinha salva ainda.</p>`;
+      return;
+    }
+    el.innerHTML = keys.map(date => {
+      const item = state.fichinhas[date];
+      const tag = item.kind === "extra" ? "Avulsa" : "Seg/Sex";
+      const focus = item.f02_1 || item.f06_1 || item.f01_representa || "Registro salvo";
+      return `<div class="history-item"><strong>${date}</strong> • <span style="color:#6d28d9;font-weight:700;">${tag}</span><div style="color:var(--muted);margin-top:3px;">${focus}</div></div>`;
+    }).join("");
+  }
+
+  function renderChecklist(stateKey, elId, allowDelete = false) {
+    const el = document.getElementById(elId);
+    el.innerHTML = "";
+    state[stateKey].forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "check-item" + (item.done ? " done" : "");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = item.done;
+      cb.onchange = () => {
+        state[stateKey][idx].done = cb.checked;
+        saveState();
+        renderChecklist(stateKey, elId, allowDelete);
+      };
+      const span = document.createElement("span");
+      span.textContent = item.text;
+      row.appendChild(cb);
+      row.appendChild(span);
+      if (allowDelete) {
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "×";
+        del.onclick = () => {
+          state[stateKey].splice(idx, 1);
+          saveState();
+          renderChecklist(stateKey, elId, allowDelete);
+        };
+        row.appendChild(del);
+      }
+      el.appendChild(row);
+    });
+  }
+
+  function addTask(stateKey, inputId) {
+    const input = document.getElementById(inputId);
+    const val = input.value.trim();
+    if (!val) return;
+    state[stateKey].push({ text: val, done: false });
+    input.value = "";
+    saveState();
+    renderAll();
+  }
+
+  function addMarketItem() { addTask("market", "marketInput"); }
+  function clearCheckedMarket() {
+    state.market = state.market.filter(i => !i.done);
+    saveState();
+    renderChecklist("market", "marketList", true);
+  }
+
+  function renderSema() {
+    document.getElementById("semaCount").textContent = `${state.semaCount} / 4`;
+    document.getElementById("semaSite").value = state.semaSite;
+  }
+  function saveSema() { state.semaSite = document.getElementById("semaSite").value; saveState(); }
+  function registerDose() { if (state.semaCount < 4) state.semaCount++; saveState(); renderSema(); }
+  function resetDose() { state.semaCount = 0; saveState(); renderSema(); }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    if (btn) btn.classList.add("active");
+  }
+
+  function renderAll() {
+    renderWater();
+    renderDays();
+    renderTimeline();
+    renderChecklist("nightChecklist", "nightChecklist");
+    renderChecklist("priorities", "prioritiesList", true);
+    renderChecklist("extras", "extrasList", true);
+    renderSema();
+    renderChecklist("healthChecklist", "healthChecklist");
+    renderChecklist("houseChecklist", "houseChecklist");
+    renderChecklist("market", "marketList", true);
+    renderChecklist("careerChecklist", "careerChecklist");
+    initFichinhaDate();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
